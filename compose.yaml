@@ -1,6 +1,6 @@
 # ==============================================================================
-# Definición Declarativa de Servicios - Catálogo Documental Administrativo
-# Herramienta: Docker Compose (Infraestructura como Código)
+# DefiniciÃ³n Declarativa de Servicios - CatÃ¡logo Documental Administrativo
+# Herramienta: Docker Compose (Infraestructura como CÃ³digo)
 # ==============================================================================
 
 services:
@@ -10,7 +10,7 @@ services:
       context: ./api
       dockerfile: Dockerfile
     container_name: catalogo-api
-    # Puerto interno 5000 (solo accesible dentro de la red Docker, no expuesto al anfitrión)
+    # Puerto interno 5000 (solo accesible dentro de la red Docker, no expuesto al anfitriÃ³n)
     expose:
       - "5000"
     # Variables de entorno inyectadas desde .env local
@@ -21,17 +21,17 @@ services:
     # Volumen persistente para almacenamiento de registros o datos simulados
     volumes:
       - datos_catalogo:/app/data
-    # Red interna aislada para comunicación entre contenedores
+    # Red interna aislada para comunicaciÃ³n entre contenedores
     networks:
       - red_catalogo_admin
-    # Verificación periódica de salud del servicio backend
+    # VerificaciÃ³n periÃ³dica de salud del servicio backend
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 10s
-    # Política de reinicio automático ante fallos
+    # PolÃ­tica de reinicio automÃ¡tico ante fallos
     restart: unless-stopped
 
   # Servicio Frontend: Interfaz Web y Proxy Inverso en Nginx Alpine
@@ -43,31 +43,31 @@ services:
     # Mapeo de puerto: 8080 en el computador personal -> 80 en el contenedor
     ports:
       - "${FRONTEND_PORT:-8080}:80"
-    # Dependencia estricta: espera a que la API esté saludable
+    # Dependencia estricta: espera a que la API estÃ© saludable
     depends_on:
       api:
         condition: service_healthy
     # Volumen persistente para registros de acceso HTTP de Nginx
     volumes:
       - logs_nginx:/var/log/nginx
-    # Conexión a la misma red interna para resolver el host 'api' por DNS
+    # ConexiÃ³n a la misma red interna para resolver el host 'api' por DNS
     networks:
       - red_catalogo_admin
-    # Verificación de disponibilidad del servidor web
+    # VerificaciÃ³n de disponibilidad del servidor web
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
-    # Política de reinicio automático
+    # PolÃ­tica de reinicio automÃ¡tico
     restart: unless-stopped
 
-# Red interna para comunicación aislada mediante nombres de servicio
+# Red interna para comunicaciÃ³n aislada mediante nombres de servicio
 networks:
   red_catalogo_admin:
     driver: bridge
 
-# Volúmenes persistentes
+# VolÃºmenes persistentes
 volumes:
   datos_catalogo:
   logs_nginx:
