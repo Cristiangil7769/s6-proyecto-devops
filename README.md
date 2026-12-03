@@ -43,3 +43,14 @@ Solución web multicontenedor reproducible para la gestión y consulta de docume
 * **`.env.example`:** Declara las variables requeridas (`FRONTEND_PORT`, `FLASK_ENV`, `APP_VERSION`) con valores referenciales seguros sin exponer secretos.
 * **`.gitignore`:** Excluye el archivo `.env` real, cachés de Python (`__pycache__/`, `.pytest_cache/`) y archivos temporales.
 * **Mínimo privilegio:** El contenedor `catalogo-api` corre bajo el usuario no root `appuser` y mantiene su puerto `5000` cerrado hacia el exterior.
+
+## 7. Análisis de Resultados y Escaneo DevSecOps
+
+La implementación permitió desacoplar la aplicación en dos servicios independientes orquestados mediante Docker Compose, garantizando el arranque ordenado mediante sondas de salud (`healthcheck` y `depends_on: condition: service_healthy`) y comunicación aislada a través de la red puente `red_catalogo_admin`. Asimismo, el pipeline en GitHub Actions automatizó la validación sintáctica (`docker compose config`), las pruebas unitarias con `pytest` (`3 passed`), el análisis de vulnerabilidades de imágenes con **Trivy** (`CRITICAL,HIGH`) y el despliegue simulado controlado, eliminando intervenciones manuales propensas a error.
+
+## 8. Propuestas de Mejora Continua
+
+* **Servidor WSGI de producción:** Reemplazar el servidor integrado de desarrollo de Flask por **Gunicorn** con múltiples *workers* y habilitar cifrado TLS/HTTPS en Nginx.
+* **Persistencia transaccional:** Incorporar un contenedor de base de datos relacional (**PostgreSQL**) conectado a una subred interna de datos y respaldado por el volumen `datos_catalogo`.
+* **Gestión avanzada de secretos y registro:** Integrar **GitHub Secrets** y publicar las imágenes versionadas (`v1.0.0`) en **GitHub Container Registry (GHCR)**.
+* **Bloqueo estricto DevSecOps:** Configurar Trivy con `--exit-code 1` para detener automáticamente el pipeline ante vulnerabilidades críticas con parche disponible.
