@@ -1,4 +1,4 @@
-name: Pipeline CI - Catálogo Documental Administrativo
+name: Pipeline CI - Catalogo Documental Administrativo
 
 on:
   push:
@@ -18,10 +18,10 @@ jobs:
       - name: Configurar variables de entorno de prueba
         run: cp .env.example .env
 
-      - name: Validar configuración de Docker Compose
+      - name: Validar configuracion de Docker Compose
         run: docker compose config
 
-      - name: Construir imágenes Docker (Build)
+      - name: Construir imagenes Docker (Build)
         run: docker compose build
 
       - name: Configurar Python para pruebas
@@ -35,27 +35,16 @@ jobs:
           pip install -r api/requirements.txt
           pytest api/tests/ -v
 
-      - name: Escaneo de seguridad en imagen API (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 's6-proyecto-devops-api:latest'
-          format: 'table'
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+      - name: Escaneo de vulnerabilidades con Trivy (DevSecOps)
+        run: |
+          sudo apt-get update && sudo apt-get install -y wget apt-transport-https gnupg
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update && sudo apt-get install -y trivy
+          trivy image --severity CRITICAL,HIGH --ignore-unfixed s6-proyecto-devops-api:latest
+          trivy image --severity CRITICAL,HIGH --ignore-unfixed s6-proyecto-devops-frontend:latest
 
-      - name: Escaneo de seguridad en imagen Frontend (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 's6-proyecto-devops-frontend:latest'
-          format: 'table'
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
-
-      - name: Simulación de Deploy Local Controlado
+      - name: Simulacion de Deploy Local Controlado
         run: |
           echo "=== INICIANDO DESPLIEGUE SIMULADO (ESTRATEGIA BLUE-GREEN) ==="
           docker compose up -d
@@ -64,4 +53,4 @@ jobs:
           curl -f http://localhost:8080/health
           curl -f http://localhost:8080/api/documentos
           docker compose down
-          echo "=== DESPLIEGUE SIMULADO Y VERIFICACIÓN FINALIZADOS CON ÉXITO ==="
+          echo "=== DESPLIEGUE SIMULADO Y VERIFICACION FINALIZADOS CON EXITO ==="
