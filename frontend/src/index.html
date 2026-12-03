@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Documental Administrativo | DevOps</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">&#128193; Catálogo Documental Administrativo</div>
+        <div class="status-badge" id="health-badge">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">Verificando API...</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="controls-card">
+            <div class="filter-group">
+                <label for="categoria-select"><strong>Filtrar por categoría:</strong></label>
+                <select id="categoria-select">
+                    <option value="Todas">Todas las categorías</option>
+                </select>
+            </div>
+            <div>
+                <button id="btn-refresh" type="button">Actualizar Catálogo y Estado</button>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Título del Documento</th>
+                        <th>Categoría</th>
+                        <th>Versión</th>
+                        <th>Actualización</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-documentos">
+                    <tr><td colspan="6">Cargando documentos desde la API...</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        async function verificarSalud() {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            try {
+                const res = await fetch('/health');
+                if (!res.ok) throw new Error('Error HTTP');
+                const data = await res.json();
+                dot.className = 'dot online';
+                text.textContent = `Servicio Activo (${data.service} v${data.version})`;
+            } catch (err) {
+                dot.className = 'dot offline';
+                text.textContent = 'API No Disponible';
+            }
+        }
+
+        async function cargarDocumentos(categoria = 'Todas') {
+            const tbody = document.getElementById('tabla-documentos');
+            const select = document.getElementById('categoria-select');
+            try {
+                const query = categoria !== 'Todas' ? `?categoria=${encodeURIComponent(categoria)}` : '';
+                const res = await fetch(`/api/documentos${query}`);
+                const data = await res.json();
+
+                if (select.options.length === 1 && data.categorias) {
+                    data.categorias.forEach(cat => {
+                        const opt = document.createElement('option');
+                        opt.value = cat;
+                        opt.textContent = cat;
+                        select.appendChild(opt);
+                    });
+                }
+
+                tbody.innerHTML = '';
+                data.documentos.forEach(doc => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${doc.id}</strong></td>
+                        <td>${doc.titulo}</td>
+                        <td><span class="badge">${doc.categoria}</span></td>
+                        <td>${doc.version}</td>
+                        <td>${doc.fecha_actualizacion}</td>
+                        <td><span class="badge badge-status">${doc.estado}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="6">Error al consultar /api/documentos.</td></tr>';
+            }
+        }
+
+        document.getElementById('categoria-select').addEventListener('change', (e) => {
+            cargarDocumentos(e.target.value);
+        });
+
+        document.getElementById('btn-refresh').addEventListener('click', () => {
+            verificarSalud();
+            cargarDocumentos(document.getElementById('categoria-select').value);
+        });
+
+        verificarSalud();
+        cargarDocumentos();
+    </script>
+</body>
+</html>

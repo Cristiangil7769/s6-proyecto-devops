@@ -1,0 +1,93 @@
+:root {
+    --primary: #0f4c81;
+    --primary-dark: #093154;
+    --bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
+
+.navbar {
+    background-color: var(--primary);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.logo { font-size: 1.25rem; font-weight: 700; }
+.status-badge {
+    background: rgba(255,255,255,0.15);
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; background-color: #9ca3af; }
+.dot.online { background-color: #4ade80; box-shadow: 0 0 8px #4ade80; }
+.dot.offline { background-color: #f87171; }
+
+.container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; display: grid; gap: 1.5rem; }
+
+.controls-card {
+    background: var(--card-bg);
+    padding: 1.25rem 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filter-group { display: flex; align-items: center; gap: 0.75rem; }
+select, button {
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.95rem;
+}
+
+button {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+button:hover { background-color: var(--primary-dark); }
+
+.table-card {
+    background: var(--card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); }
+th { background-color: #f9fafb; font-weight: 600; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; }
+tr:hover { background-color: #f8fafc; }
+
+.badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-status { background-color: #dcfce7; color: #15803d; }
